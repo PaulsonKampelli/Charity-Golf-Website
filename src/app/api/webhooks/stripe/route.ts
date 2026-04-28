@@ -29,7 +29,7 @@ export async function POST(req: Request) {
     if (session.client_reference_id) {
       const subscription = await stripe.subscriptions.retrieve(session.subscription as string)
       
-      if (subscription.status !== 'deleted') {
+      if (!('deleted' in subscription)) {
         await supabase
           .from('users')
           .update({
