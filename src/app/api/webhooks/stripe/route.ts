@@ -28,16 +28,19 @@ export async function POST(req: Request) {
     const session = event.data.object as Stripe.Checkout.Session
     if (session.client_reference_id) {
       const subscription = await stripe.subscriptions.retrieve(session.subscription as string)
-      await supabase
-        .from('users')
-        .update({
-          subscription_status: 'active',
-          stripe_customer_id: session.customer as string,
-          stripe_subscription_id: session.subscription as string,
-          subscription_plan: session.metadata?.plan,
-          renewal_date: new Date(subscription.current_period_end * 1000).toISOString(),
-        })
-        .eq('id', session.client_reference_id)
+      
+      if (subscription.status !== 'deleted') {
+        await supabase
+          .from('users')
+          .update({
+            subscription_status: 'active',
+            stripe_customer_id: session.customer as string,
+            stripe_subscription_id: session.subscription as string,
+            subscription_plan: session.metadata?.plan,
+            renewal_date: new Date(subscription.current_period_end * 1000).toISOString(),
+          })
+          .eq('id', session.client_reference_id)
+      }
     }
   }
 
